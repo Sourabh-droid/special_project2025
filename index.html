@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Special Page</title>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('bg.png'); /* Replace with actual path to your background image */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.3);
+            z-index: -1;
+        }
+
+        .center-box {
+            width: 600px;
+            height: 600px;
+            background: url("box2.jpeg");
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(252, 220, 200, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 1;
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+            border: #fff 3px solid;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 3s cubic-bezier(.4,2,.3,1), transform 3s cubic-bezier(.4,2,.3,1);
+        }
+
+        .center-box.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .cover-box {
+            position: absolute;
+            top: 0;
+            right: 0.8;
+            width: 99%; /* Same width as parent .center-box */
+            height: 75%; /* 70% of .center-box height (500px * 0.7 = 350px) */
+            /* Changed background-color to background-image */
+            background-image: url('cover1.jpeg'); /* IMPORTANT: Replace 'cover.png' with the actual path to your cover image file */
+            background-size: cover; /* Ensure the image covers the entire cover box */
+            background-position: center; /* Center the image within the cover box */
+            background-repeat: no-repeat; /* Do not repeat the image */
+            border-radius: 18px 18px 18px 18px; /* Rounded top corners, sharp bottom */
+            box-shadow: 0 5px 15px rgba(251, 140, 232, 0.5); /* Shadow for depth */
+            z-index: 200; /* Ensure it's above the cards (z-index: 100) */
+            margin-top: 145px;
+            border: #fff 4px solid;
+            border-top: white 3px solid;
+        }
+
+
+        .cards-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            position: absolute;
+            width: 360px; /* 90% of 400px */
+            height: 425px; /* 85% of 500px */
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+            cursor: grab;
+            transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+            touch-action: none;
+            transform: translateY(0) scale(1);
+            margin-bottom: 30px;
+        }
+
+        .card-image {
+            width: 130%;
+            height: 132%;
+            object-fit: contain;
+            border-radius: 8px;
+            border: #333 0.2px solid;
+            box-shadow: 0 5px 15px rgba(254, 174, 234, 0.3);
+        }
+
+        .card:not(.active) {
+            pointer-events: none;
+            opacity: 0.8;
+            transform: translateY(5px) scale(1);
+        }
+
+        .card.active {
+            pointer-events: auto;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            z-index: 100;
+        }
+
+        .card.dragging {
+            cursor: grabbing;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            transition: none;
+            transform: translate(0, 0) scale(1) !important;
+            width: 360px;
+            height: 425px;
+        }
+
+        .music-progress-container {
+            width: 80%;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+
+
+        .music-controls {
+            position: absolute;
+            top: 85%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+
+        }
+
+        .music-controls button {
+            background-color: #ffffffcc;
+            border: none;
+            border-radius: 50%;
+            padding: 12px 15px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: background-color 0.3s ease;
+            border: black 2px solid;
+            align-items: center;
+        }
+
+        .music-controls button:hover {
+            background-color: #fff;
+        }
+
+        .music-progress-container {
+            position: absolute;
+            top: 80%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            width: 80%;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .music-progress {
+            height: 100%;
+            background-color: #ff69b4;
+            width: 0%;
+            transition: width 0.1s linear;
+            margin-bottom: 200px;
+            gap: 200px;
+        }
+
+        .progress-thumb {
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border: 2px solid #ff4081;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            left: 0%;
+            transition: left 0.1s linear;
+        }
+
+
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #333;
+            max-width: 90%;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .message-box.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .message-box button {
+            margin-top: 20px;
+            background-color: #ff69b4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .message-box button:hover {
+            background-color: #e65a9e;
+        }
+
+        .cover-top-image {
+            display: block;
+            position: absolute;
+            top: 188px; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 440px; 
+            height: auto;
+            z-index: 200;
+            border-radius: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .center-box {
+                width: 90%;
+                height: 70vh;
+                margin-top: 30px;
+            }
+            .card {
+                width: calc(90% * 0.9);
+                height: calc(70vh * 0.85);
+            }
+            .card.dragging {
+                width: calc(90% * 0.9);
+                height: calc(70vh * 0.85);
+            }
+            .card-image {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+            .message-box {
+                padding: 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="center-box">
+
+        <!-- Cover and Cards -->
+        <div class="cover-box"></div>
+        <div class="cards-stack" id="cardsStack"></div>
+        <img src="coverimg.jpeg" alt="Special Image" class="cover-top-image">
+
+        <!-- 🎵 Music Progress & Timer (this block) -->
+        <div class="music-ui">
+            <div class="music-progress-container">
+                <div id="musicProgress" class="music-progress">
+                    <div id="progressThumb" class="progress-thumb"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🎵 Music Buttons -->
+        <div class="music-controls">
+            <button id="prevBtn">⏮</button>
+            <button id="playPauseBtn">▶︎</button>
+            <button id="nextBtn">⏭</button>
+        </div>
+
+        <!-- 🎧 Audio Source -->
+        <audio id="audioPlayer" src="A Thousand Years.mp3"></audio>
+
+    </div>
+
+
+  <!-- 💬 Popup Message Box -->
+    <div id="messageBox" class="message-box">
+        <p id="messageText"></p>
+        <button id="messageBoxClose">OK</button>
+    </div>
+
+
+    <script>
+        const audio = document.getElementById("audioPlayer");
+        const progressBar = document.getElementById("musicProgress");
+        const progressThumb = document.getElementById("progressThumb");
+        
+        const timer = document.getElementById("musicTimer");
+        const playPauseBtn = document.getElementById("playPauseBtn");
+
+        audio.addEventListener("timeupdate", () => {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = percent + "%";
+            progressThumb.style.left = percent + "%";
+
+            const currentMin = Math.floor(audio.currentTime / 60);
+            const currentSec = Math.floor(audio.currentTime % 60).toString().padStart(2, '0');
+            timer.textContent = `${currentMin}:${currentSec} / 4:38`;
+        });
+
+        // Play/Pause button toggle logic
+        let isPlaying = false;
+
+        playPauseBtn.addEventListener("click", () => {
+            if (!isPlaying) {
+                audio.play();
+                playPauseBtn.textContent = "❚❚";
+                isPlaying = true;
+            } else {
+                audio.pause();
+                playPauseBtn.textContent = "▶︎";
+                isPlaying = false;
+            }
+        });
+
+        audio.addEventListener('pause', () => {
+            playPauseBtn.textContent = '▶︎';
+         });
+
+        audio.addEventListener('ended', () => {
+            playPauseBtn.textContent = '▶︎';
+        });
+    </script>
+
+
+  
+
+
+    <script>
+        const audio = document.getElementById('audioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+
+        playPauseBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playPauseBtn.textContent = '❚❚';
+            } else {
+                audio.pause();
+                playPauseBtn.textContent = '▶︎';
+            }
+        });
+
+        audio.addEventListener('pause', () => {
+            playPauseBtn.textContent = '▶︎';
+         });
+
+        audio.addEventListener('ended', () => {
+            playPauseBtn.textContent = '▶︎';
+        });
+    </script>
+
+    <script>
+        const cardsStack = document.getElementById('cardsStack');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const messageBoxClose = document.getElementById('messageBoxClose');
+
+        // Your image paths for each card
+        const cardMessages = [
+            "card8.png",
+            "card1.png",
+            "card2.png",
+            "card3.png",
+            "card4.png",
+            "card5.png",
+            "card6.png",
+            "card9.png",
+            "card7.png"           
+        ];
+
+        let cards = [];
+        let currentCardIndex = 0;
+        let isDragging = false;
+        let currentDragCard = null;
+        let offsetX, offsetY;
+
+        function showMessageBox(message) {
+            messageText.textContent = message;
+            messageBox.classList.add('show');
+        }
+
+        function hideMessageBox() {
+            messageBox.classList.remove('show');
+        }
+
+        messageBoxClose.addEventListener('click', hideMessageBox);
+
+        function createCards() {
+            cardsStack.innerHTML = '';
+            cards = [];
+
+            cardMessages.forEach((imagePath, index) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+
+                const img = document.createElement('img');
+                img.src = imagePath;
+                img.alt = `Card ${index + 1}`;
+                img.classList.add('card-image');
+                card.appendChild(img);
+
+                card.style.zIndex = cardMessages.length - index;
+                card.style.transform = `translateY(${index * 5}px) scale(1)`;
+                card.setAttribute('data-index', index);
+
+                cardsStack.appendChild(card);
+                cards.push(card);
+
+                card.addEventListener('mousedown', startDrag);
+                card.addEventListener('touchstart', startDrag);
+            });
+
+            if (cards.length > 0) {
+                cards[0].classList.add('active');
+                cards[0].style.transform = 'translateY(0) scale(1)';
+            }
+        }
+
+        function activateNextCard() {
+            currentCardIndex++;
+            if (currentCardIndex < cards.length) {
+                const nextCardElement = cards[currentCardIndex];
+                nextCardElement.classList.add('active');
+                nextCardElement.style.transform = 'translateY(0) scale(1)';
+            }
+        }
+
+        function startDrag(e) {
+            if (!e.currentTarget.classList.contains('active')) {
+                return;
+            }
+
+            e.preventDefault();
+
+            currentDragCard = e.currentTarget;
+            currentDragCard.classList.add('dragging');
+
+            const rect = currentDragCard.getBoundingClientRect();
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+
+            currentDragCard.style.position = 'fixed';
+            currentDragCard.style.left = rect.left + 'px';
+            currentDragCard.style.top = rect.top + 'px';
+            currentDragCard.style.zIndex = 1000;
+            currentDragCard.style.width = window.innerWidth > 768 ? '360px' : `calc(90% * 0.9)`;
+            currentDragCard.style.height = window.innerWidth > 768 ? '425px' : `calc(70vh * 0.85)`;
+            currentDragCard.style.transform = 'translate(0, 0) scale(1)';
+
+            cardsStack.removeChild(currentDragCard);
+            document.body.appendChild(currentDragCard);
+
+            isDragging = true;
+            activateNextCard();
+        }
+
+        function drag(e) {
+            if (!isDragging || !currentDragCard) return;
+
+            e.preventDefault();
+
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+
+            currentDragCard.style.left = (clientX - offsetX) + 'px';
+            currentDragCard.style.top = (clientY - offsetY) + 'px';
+        }
+
+        function stopDrag() {
+            if (isDragging && currentDragCard) {
+                currentDragCard.classList.remove('dragging');
+                currentDragCard.style.width = window.innerWidth > 768 ? '360px' : `calc(90% * 0.9)`;
+                currentDragCard.style.height = window.innerWidth > 768 ? '425px' : `calc(70vh * 0.85)`;
+                currentDragCard.style.transform = 'translate(0, 0) scale(1)';
+            }
+            isDragging = false;
+            currentDragCard = null;
+        }
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('mouseup', stopDrag);
+        document.addEventListener('touchend', stopDrag);
+        document.addEventListener('touchcancel', stopDrag);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const centerBox = document.querySelector('.center-box');
+            setTimeout(() => {
+                centerBox.classList.add('show');
+            }, 100); // slight delay for effect
+        });
+
+        document.addEventListener('DOMContentLoaded', createCards);
+    </script>
+</body>
+</html>

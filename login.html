@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - A Special Message For You</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to bottom right, #fce7f3, #e8d8f7); /* Soft, romantic gradient */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .login-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 3s cubic-bezier(.4,2,.3,1), transform 3s cubic-bezier(.4,2,.3,1);
+        }
+
+        .login-container.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .login-container h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ff69b4;
+            margin-bottom: 10px;
+        }
+
+        .login-container p {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .login-container input[type="text"] { /* Changed type to text */
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #f7d8e8;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-container input[type="text"]:focus { /* Changed type to text */
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.2);
+        }
+
+        .login-container button {
+            background-color: #ff69b4;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .login-container button:hover {
+            background-color: #e65a9e;
+            transform: scale(1.05);
+        }
+
+        .login-container button:active {
+            transform: scale(0.98);
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #333;
+            max-width: 90%;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .message-box.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .message-box button {
+            margin-top: 20px;
+            background-color: #ff69b4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .message-box button:hover {
+            background-color: #e65a9e;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .login-container {
+                padding: 30px;
+            }
+            .login-container h2 {
+                font-size: 1.5rem;
+            }
+            .login-container p {
+                font-size: 0.9rem;
+            }
+            .login-container input[type="text"] { /* Changed type to text */
+                padding: 10px 12px;
+                font-size: 1rem;
+            }
+            .login-container button {
+                padding: 10px 25px;
+                font-size: 1rem;
+            }
+            .message-box {
+                padding: 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <h2>A Special Message Awaits You</h2>
+        <p><b>What do your friends call you?</b></p>
+        <input type="text" id="passwordInput" placeholder="Enter the Name :)"> <!-- Changed type to text -->
+        <button id="loginButton">Unlock</button>
+    </div>
+
+    <!-- Message Box for alerts -->
+    <div id="messageBox" class="message-box">
+        <p id="messageText"></p>
+        <button id="messageBoxClose">OK</button>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById('passwordInput');
+        const loginButton = document.getElementById('loginButton');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const messageBoxClose = document.getElementById('messageBoxClose');
+
+        // --- IMPORTANT: Set your secret password here ---
+        const SECRET_PASSWORD = "Miss Tension"; // You can change this to any password you like!
+
+        // Function to show a custom message box
+        function showMessageBox(message) {
+            messageText.textContent = message;
+            messageBox.classList.add('show');
+        }
+
+        // Function to hide the custom message box
+        function hideMessageBox() {
+            messageBox.classList.remove('show');
+        }
+
+        // Event listener for closing the message box
+        messageBoxClose.addEventListener('click', hideMessageBox);
+
+        // Login logic
+        loginButton.addEventListener('click', () => {
+            const enteredPassword = passwordInput.value;
+            if (enteredPassword === SECRET_PASSWORD) {
+                // Redirect to the main proposal page
+                window.location.href = 'index.html'; 
+            } else {
+                showMessageBox("Incorrect password. Please try again!");
+                passwordInput.value = ''; // Clear input
+            }
+        });
+
+        // Allow pressing Enter key to submit password
+        passwordInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                loginButton.click();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loginSection').classList.add('show');
+            }, 100); // slight delay for effect
+        });
+    </script>
+</body>
+</html>
